@@ -1,0 +1,20 @@
+<svg width="35" height="46" viewBox="0 0 35 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g filter="url(#filter0_g_54_64)">
+<mask id="stroke0_54_64" maskUnits="userSpaceOnUse" x="0.700012" y="0.700195" width="34" height="44" fill="black">
+<rect fill="white" x="0.700012" y="0.700195" width="34" height="44"/>
+<path d="M15.5945 5.69922C16.3647 4.36782 18.2863 4.36783 19.0565 5.69922L26.5233 18.6064C26.7045 18.9199 26.789 19.2518 26.7938 19.5762C28.7575 21.7974 29.951 24.7131 29.951 27.9082C29.951 34.8676 24.2979 40.5098 17.325 40.5098C10.3522 40.5096 4.70001 34.8675 4.70001 27.9082C4.70004 24.7132 5.89271 21.7973 7.85626 19.5762C7.86098 19.2517 7.94643 18.9199 8.12775 18.6064L15.5945 5.69922Z"/>
+</mask>
+<path d="M15.5945 5.69922C16.3647 4.36782 18.2863 4.36783 19.0565 5.69922L26.5233 18.6064C26.7045 18.9199 26.789 19.2518 26.7938 19.5762C28.7575 21.7974 29.951 24.7131 29.951 27.9082C29.951 34.8676 24.2979 40.5098 17.325 40.5098C10.3522 40.5096 4.70001 34.8675 4.70001 27.9082C4.70004 24.7132 5.89271 21.7973 7.85626 19.5762C7.86098 19.2517 7.94643 18.9199 8.12775 18.6064L15.5945 5.69922Z" stroke-width="8" stroke="#0B1F42" mask="url(#stroke0_54_64)"/>
+</g>
+<defs>
+<filter id="filter0_g_54_64" x="1.2219e-05" y="0.000195324" width="34.651" height="45.2096" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.25 0.25" numOctaves="3" seed="4799" />
+<feDisplacementMap in="shape" scale="1.3999999761581421" xChannelSelector="R" yChannelSelector="G" result="displacedImage" width="100%" height="100%" />
+<feMerge result="effect1_texture_54_64">
+<feMergeNode in="displacedImage"/>
+</feMerge>
+</filter>
+</defs>
+</svg>
