@@ -75,10 +75,10 @@ function shell(kind,cur,sh,inner,topY){
 function photoInner(pl,i,nfs){
   const m=pl.media[i]; if(!m) return `<div class="nophoto" style="--nfs:${nfs}"><span>photo coming soon</span></div>`;
   const src=typeof m==='string'?m:m.poster;
-  return `<img src="${src}" alt="${esc(pl.name)}"${pl.id==='trehoje'?'':' style="object-position:center"'}>`;
+  return `<img src="${src}" alt="${esc(pl.name)}" style="object-position:center">`;
 }
 function slideHTML(pl,m,i){
-  if(typeof m==='string') return `<figure class="slide"><img src="${m}" alt="${esc(pl.name)}, photo ${i+1}" loading="${i?'lazy':'eager'}"${i===0&&pl.id==='trehoje'?' style="object-position:bottom"':''}></figure>`;
+  if(typeof m==='string') return `<figure class="slide"><img src="${m}" alt="${esc(pl.name)}, photo ${i+1}" loading="${i?'lazy':'eager'}"></figure>`;
   return `<figure class="slide"><video src="${m.video}" poster="${m.poster}" muted loop playsinline preload="none" aria-label="${esc(pl.name)}, video"></video></figure>`;
 }
 function homeBlock(pl,i){
@@ -136,7 +136,12 @@ function renderPlace(pl){
        <div class="slides" id="slides" tabindex="0" aria-label="${esc(pl.name)} photos and videos">${pl.media.length?pl.media.map((m,i)=>slideHTML(pl,m,i)).join(''):photoInner(pl,0,70)}</div>
        ${many?`<div class="dots" aria-hidden="true">${pl.media.map(()=>'<i></i>').join('')}</div>`:''}
      </div>
+     ${many?`<button class="round navarrow flip" style="${P(44,412,144)}" id="galPrev" aria-label="Previous photo or video"><span class="th"><img class="l" src="assets/svg/light/arrow_big.svg" alt=""><img class="d" src="assets/svg/dark/arrow_big.svg" alt="" loading="lazy"></span></button>`:''}
      ${many?`<button class="round navarrow" style="${P(1491,412,144)}" id="galNext" aria-label="Next photo or video"><span class="th"><img class="l" src="assets/svg/light/arrow_big.svg" alt=""><img class="d" src="assets/svg/dark/arrow_big.svg" alt="" loading="lazy"></span></button>`:''}`,'','--pad:16px');
+  const dirUrl='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(pl.maps||pl.name);
+  const directions=C(1440,1450,300,163,`<a class="dirbtn" href="${dirUrl}" target="_blank" rel="noopener" aria-label="Get directions to ${esc(pl.name)} in Google Maps">
+      <span class="a" style="${P(0,0,300)}"><span class="th"><img class="l" src="assets/svg/light/camp_chip.svg" alt=""><img class="d" src="assets/svg/dark/camp_chip.svg" alt="" loading="lazy"></span></span>
+      ${M('pin',52,57,28,40)}${T('Directions',94,52,36,'cs')}</a>`,'dircmp','--pad:calc(var(--vw)*.3)');
   const wTitle=C(750.5,1570,373,181,`${S('weather_cloud',0,0,373)}${T('Weather',47.5,40,65,'cs rot','--sw:2')}`,'','--pad:calc(var(--vw)*.4)',);
   const temp=C(385,1760,573,329,
     `${S('temp_cloud',0,0,573)}
@@ -146,10 +151,10 @@ function renderPlace(pl){
      <p class="a t ph" id="tRain" style="${P(116,222.7)}--fs:40"></p>
      <span class="mask" id="tIcon" style="${P(428.2,97.2,79.5,88.8)}"></span>`,'','--pad:28px');
   const outlook=`<div class="hs">`+C(397,2150,1125,567,
-    `${S('dates_bar',26.5,0,1071)}
+    `${S('dates_bar',26.5,0,1071,'datesbar')}
      <span class="pill daypill" id="dayPill"></span>
      <div role="tablist" aria-label="Day">${DAYS.map((d,i)=>`<button class="day" role="tab" data-i="${i}" style="left:calc(${[108.9,258.4,409.9,562.4,713.9,863.9,1015.4][i]}*var(--u))">${d}${i===pl.best?'<span class="best" title="Best day to go">★</span>':''}</button>`).join('')}</div>
-     <div class="panel" style="${P(0,62,1125,505)}"></div>
+     <div class="panel" style="${P(0,31,1125,536)}"></div>
      <span class="pill nowpill" id="nowPill"></span>
      <div class="chart" id="chart"></div>
      <div id="hours"></div>
@@ -210,7 +215,7 @@ function renderPlace(pl){
       <img class="tree" src="assets/img/tree71_hd.webp" alt="" style="left:calc(1367*var(--u));top:calc(1404*var(--u));width:calc(553*var(--u))">
     </div>`;
   return shell('sub',pl.id,H,
-    scenery+title+photo+`<div id="${pl.id}-weather" class="anchor"></div>`+wTitle+temp+outlook+stats+`<div id="${pl.id}-camping" class="anchor"></div>`+cTitle+note+camps,H-800);
+    scenery+title+photo+directions+`<div id="${pl.id}-weather" class="anchor"></div>`+wTitle+temp+outlook+stats+`<div id="${pl.id}-camping" class="anchor"></div>`+cTitle+note+camps,H-800);
 }
 
 /* ---------- place page interactivity ---------- */
@@ -283,7 +288,7 @@ function gaugeSVG(v){ // outlined track + filled arc, like the Figma humidity ga
 let galObs=null;
 function setupGallery(){
   const sl=$('#slides'); if(!sl) return;
-  const dots=$$('.dots i'), vids=$$('video',sl), next=$('#galNext');
+  const dots=$$('.dots i'), vids=$$('video',sl), next=$('#galNext'), prev=$('#galPrev');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   let onScreen=false, idx=0;
   const sync=()=>{
@@ -292,8 +297,9 @@ function setupGallery(){
     $$('.slide',sl).forEach((f,i)=>{const v=$('video',f); if(!v) return;
       if(i===idx&&onScreen&&!reduce&&!v.dataset.paused){ v.play().catch(()=>{}); } else v.pause(); });
   };
-  const go=d=>{const n=sl.children.length; let i=idx+d; if(i>=n) i=0; if(i<0) i=n-1; sl.scrollTo({left:i*sl.clientWidth,behavior:'smooth'})};
+  const go=d=>{const n=sl.children.length; let i=Math.round(sl.scrollLeft/Math.max(1,sl.clientWidth))+d; if(i>=n) i=0; if(i<0) i=n-1; sl.scrollTo({left:i*sl.clientWidth,behavior:'smooth'})};
   if(next) next.onclick=()=>go(1);
+  if(prev) prev.onclick=()=>go(-1);
   sl.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(1)} if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}});
   let t; sl.addEventListener('scroll',()=>{clearTimeout(t); t=setTimeout(sync,90)},{passive:true});
   vids.forEach(v=>v.addEventListener('click',()=>{ if(v.paused){delete v.dataset.paused; v.play().catch(()=>{})} else {v.dataset.paused='1'; v.pause()} }));
@@ -309,7 +315,13 @@ function scale(){
   root.classList.toggle('m',w<1000);
   root.style.setProperty('--u',(Math.min(w,1920)/1920)+'px');
 }
+let firstRoute=true, routeTimer=0;
 function route(){
+  if(firstRoute||matchMedia('(prefers-reduced-motion: reduce)').matches){firstRoute=false; renderRoute(); return;}
+  app.classList.add('fade'); clearTimeout(routeTimer);
+  routeTimer=setTimeout(()=>{renderRoute(); requestAnimationFrame(()=>requestAnimationFrame(()=>app.classList.remove('fade')))},220);
+}
+function renderRoute(){
   const h=(location.hash||'#').slice(1);
   const [page,...rest]=h.split('-'); const sec=rest.join('-');
   const pl=PLACES.find(p=>p.id===page);
